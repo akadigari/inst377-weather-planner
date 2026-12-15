@@ -2,9 +2,9 @@
 
 Initial browser checks: December 10, 2026. Successful live database check: December 11, 2026. Latest checks: December 14, 2026.
 
-## Current issue
+## Database recovery
 
-On December 14, the Supabase dashboard reported the project as Unhealthy. Its API returned HTTP 526, so the local `/plans` route returned a clear 502 error. The forecast still loaded. Saving needs another live check after the database recovers; the earlier successful save does not verify its current health.
+On December 14, the Supabase dashboard reported the project as Unhealthy. Its API returned HTTP 526, so the local `/plans` route returned a clear 502 error. The forecast still loaded. After an approved project restart, `/plans` returned 200 with the earlier record. Saving `Take a walk (test plan)` for December 15 succeeded in Chrome, and the new record remained after a page reload.
 
 ## Verified so far
 
@@ -23,7 +23,6 @@ On December 14, the Supabase dashboard reported the project as Unhealthy. Its AP
 - Compare the site in a second desktop browser. The attempted Safari launch timed out, so no Safari verification is claimed.
 - Deploy to Vercel and test all four pages, both libraries and all three routes there.
 - Add the live URL to the README.
-- Confirm the database has recovered, then repeat saving and reloading a plan.
 
 ## Manual check steps
 
