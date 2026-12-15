@@ -8,13 +8,13 @@ const { rateLimit } = require("express-rate-limit");
 dotenv.config({ quiet: true });
 const app = express();
 const port = process.env.PORT || 3000;
-// Vercel forwards the visitor's address through one trusted proxy.
+// Read the visitor's address passed along by Vercel.
 if (process.env.VERCEL) app.set("trust proxy", 1);
 
 app.use(bodyParser.json({ limit: "4kb" }));
 app.use(express.static(__dirname + "/public"));
 
-// Only the server reads these settings. They are not sent to the browser.
+// Keep the database key on the server.
 let supabase = null;
 if (process.env.SUPABASE_URL && process.env.SUPABASE_KEY) {
   supabase = supabaseClient.createClient(
@@ -26,7 +26,7 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_KEY) {
   console.log("Supabase is not connected yet. The forecast can still load.");
 }
 
-// Limit repeated requests so one visitor cannot keep sending requests nonstop.
+// Limit each visitor to 60 requests per minute.
 app.use(
   ["/weather", "/plans"],
   rateLimit({
@@ -44,8 +44,8 @@ app.get("/", (req, res) => {
   res.sendFile("public/index.html", { root: __dirname });
 });
 
-// Keep plan dates in the same seven day window as the College Park forecast.
-function validDate(date) {
+// Check that the date is today or one of the next six days.
+function checkDate(date) {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     return false;
   }
@@ -61,8 +61,8 @@ function validDate(date) {
   return date >= today && date <= lastDay.toISOString().slice(0, 10);
 }
 
-// Check the API response before the page tries to make a table or chart.
-function validWeather(daily) {
+// Check that the weather has seven days of usable data.
+function checkWeather(daily) {
   if (
     !daily ||
     !Array.isArray(daily.time) ||
@@ -82,7 +82,7 @@ function validWeather(daily) {
     const high = daily.temperature_2m_max[i];
     const rain = daily.precipitation_probability_max[i];
     if (
-      !validDate(daily.time[i]) ||
+      !checkDate(daily.time[i]) ||
       (i > 0 && daily.time[i] <= daily.time[i - 1])
     ) {
       return false;
@@ -106,7 +106,7 @@ app.get("/weather", async (req, res) => {
     if (!response.ok)
       throw new Error("Weather service returned " + response.status);
     const data = await response.json();
-    if (!validWeather(data.daily))
+    if (!checkWeather(data.daily))
       throw new Error("Weather response was incomplete");
     res.json({ daily: data.daily });
   } catch (error) {
@@ -171,7 +171,7 @@ app.post("/plans", async (req, res) => {
   }
   const date = req.body && req.body.date;
   const activity = req.body && req.body.activity;
-  if (!validDate(date)) {
+  if (!checkDate(date)) {
     return res
       .status(400)
       .json({ message: "Choose a date from today through the next six days." });
@@ -214,7 +214,7 @@ app.post("/plans", async (req, res) => {
   }
 });
 
-// Send a readable JSON message when the request body is broken or too large.
+// Send a message if the request is too big or has broken JSON.
 app.use((error, req, res, next) => {
   if (error.type === "entity.too.large") {
     return res.status(413).json({ message: "That request is too large." });
@@ -228,7 +228,7 @@ app.use((error, req, res, next) => {
   res.status(500).json({ message: "Something went wrong. Please try again." });
 });
 
-// Vercel and the tests use the same app. npm start runs it on this computer.
+// Vercel uses this app. npm start runs it on this computer.
 module.exports = app;
 if (require.main === module) {
   app.listen(port, () => {

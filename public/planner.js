@@ -1,7 +1,7 @@
-let weatherChart = null;
-let plansRequest = 0;
+let chart = null;
+let loadCount = 0;
 
-// Adding noon keeps the displayed calendar date from shifting to the day before.
+// Use noon so the date does not show up as the day before.
 function showDate(date) {
   return new Date(date + "T12:00:00").toLocaleDateString("en-US", {
     weekday: "short",
@@ -12,11 +12,12 @@ function showDate(date) {
 
 function addCell(row, text) {
   const cell = document.createElement("td");
-  // textContent shows activity names as text, even if someone types HTML.
+  // Show what was typed as text, not as HTML code.
   cell.textContent = text;
   row.appendChild(cell);
 }
 
+// Let the form use today and the next six days.
 function setDates() {
   const today = new Date().toLocaleDateString("en-CA", {
     timeZone: "America/New_York"
@@ -28,14 +29,15 @@ function setDates() {
   input.max = lastDay.toISOString().slice(0, 10);
 }
 
+// Put the daily high temperatures in the bar chart.
 function drawChart(daily) {
   const dates = [];
   for (let i = 0; i < daily.time.length; i++) {
     dates.push(showDate(daily.time[i]));
   }
-  if (weatherChart) weatherChart.destroy();
+  if (chart) chart.destroy();
   document.getElementById("chartArea").hidden = false;
-  weatherChart = new Chart(document.getElementById("weatherChart"), {
+  chart = new Chart(document.getElementById("weatherChart"), {
     type: "bar",
     data: {
       labels: dates,
@@ -64,7 +66,7 @@ async function loadWeather() {
   rows.textContent = "";
   document.getElementById("chartArea").hidden = true;
   try {
-    // Our server gets Open-Meteo's data. The browser only calls our own route.
+    // Ask our server for the weather.
     const response = await fetch("/weather");
     const data = await response.json();
     if (!response.ok) throw new Error(data.message);
@@ -103,9 +105,9 @@ async function loadWeather() {
 }
 
 async function loadPlans() {
-  plansRequest++;
-  const request = plansRequest;
-  // Only the latest request should update the table, status, and button.
+  loadCount++;
+  const loadNumber = loadCount;
+  // If two loads finish out of order, only show the newer one.
   const status = document.getElementById("plansStatus");
   const button = document.getElementById("plansButton");
   const rows = document.getElementById("planRows");
@@ -115,7 +117,7 @@ async function loadPlans() {
   try {
     const response = await fetch("/plans");
     const plans = await response.json();
-    if (request !== plansRequest) return;
+    if (loadNumber !== loadCount) return;
     if (!response.ok) throw new Error(plans.message);
     for (let i = 0; i < plans.length; i++) {
       const row = document.createElement("tr");
@@ -129,12 +131,12 @@ async function loadPlans() {
       status.textContent = "Saved plans are up to date.";
     }
   } catch (error) {
-    if (request === plansRequest) {
+    if (loadNumber === loadCount) {
       status.textContent =
         error.message || "Saved plans could not load. Please try again.";
     }
   } finally {
-    if (request === plansRequest) {
+    if (loadNumber === loadCount) {
       button.disabled = false;
     }
   }
@@ -153,6 +155,7 @@ function showMessage(title, message, type) {
   }
 }
 
+// Read the form and send the date and activity to the server.
 async function savePlan(event) {
   event.preventDefault();
   const date = document.getElementById("date").value;
@@ -181,7 +184,7 @@ async function savePlan(event) {
       "Your activity was added to the shared list.",
       "success"
     );
-    // Reloading here lets the new plan show up without refreshing the whole page.
+    // Load the list again so the new plan shows up.
     await loadPlans();
   } catch (error) {
     status.textContent =
