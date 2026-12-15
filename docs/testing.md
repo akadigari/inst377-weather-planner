@@ -1,6 +1,6 @@
 # Testing notes
 
-Initial browser checks: December 10, 2026. Successful live database check: December 11, 2026. Latest checks: December 14, 2026.
+Initial browser checks: December 10, 2026. Successful local database check: December 11, 2026. Deployment checks: December 15, 2026.
 
 ## Database recovery
 
@@ -18,11 +18,15 @@ On December 14, the Supabase dashboard reported the project as Unhealthy. Its AP
 - The real Supabase project is connected using a server key stored only in the ignored local `.env` file. The `plans` table has row level security enabled and browser roles have no table access.
 - In Chrome, saving `Play spikeball (test plan)` for December 12 returned the SweetAlert2 success message and displayed the activity. After a page reload and local server restart, `GET /plans` returned the same saved row (id 1). This test used the real Supabase database.
 
-## Still required before submission
+## Live deployment checks: December 15, 2026
 
-- Compare the site in a second desktop browser. The attempted Safari launch timed out, so no Safari verification is claimed.
-- Deploy to Vercel and test all four pages, both libraries and all three routes there.
-- Add the live URL to the README.
+- Vercel deployed the public site at https://inst377-weather-planner.vercel.app.
+- Requests without a signed-in session returned 200 for Home, Planner, About, Help, CSS and browser JavaScript.
+- `/weather` returned seven forecast dates. `/plans` returned saved records. The server source and `.env` were not publicly served (404).
+- In Chrome, saving `Play spikeball (live site test)` for December 16 showed the SweetAlert2 success message. The activity remained after a full page reload.
+- Chrome displayed the Chart.js temperature chart and forecast table. Safari also loaded the forecast, chart and saved plans; Home, Planner, About and Help navigation worked.
+- Safari's earlier launch timeout was resolved, and its live page was inspected on December 15. Firefox and Edge have not been tested.
+- The README includes the live URL. The GitHub repository is public.
 
 ## Manual check steps
 

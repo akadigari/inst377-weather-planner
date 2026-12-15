@@ -2,6 +2,8 @@
 
 Project owner: Ayush Kadigari
 
+Live website: [College Park Weather Planner](https://inst377-weather-planner.vercel.app)
+
 This INST377 project helps students compare the next seven days of weather in College Park before planning an outdoor activity. The Planner shows daily high temperatures, precipitation chances and a bar chart. Visitors can save a date and activity to a shared list stored in Supabase.
 
 ## Pages
@@ -23,7 +25,7 @@ The manual is also included below, as requested in the final deliverable instruc
 
 ## Project status
 
-The source is available in the public GitHub repository. Saving an activity was verified locally on December 11, 2026, including a page reload and server restart. A Supabase outage on December 14 recovered after restarting the project. A new save and page reload passed afterward. All 19 automated tests passed. Vercel deployment and a second desktop browser check are still pending. A live URL has not been assigned yet.
+Deployed on Vercel and checked on December 15, 2026. All four pages and the three API routes work on the public site. A plan saved through the deployed site stayed in the list after a page reload. Chrome and Safari displayed the forecast, chart and shared plans. All 19 automated tests passed on December 14. See the testing notes for details.
 
 ---
 
