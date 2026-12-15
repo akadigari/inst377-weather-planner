@@ -1,0 +1,23 @@
+{
+  "name": "college-park-weather-planner",
+  "version": "1.0.0",
+  "description": "A seven day weather and activity planner for College Park",
+  "author": "Ayush Kadigari",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.119.2",
+    "body-parser": "2.4.0",
+    "dotenv": "18.0.10",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6"
+  }
+}

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Planner | College Park Weather Planner</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- These two libraries make the chart and the save messages. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"
+      defer
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.all.min.js"
+      defer
+    ></script>
+    <script src="planner.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>College Park Weather Planner</h1>
+      <p>Check the weather before making outdoor plans.</p>
+    </header>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="planner.html" aria-current="page">Planner</a>
+      <a href="about.html">About</a>
+      <a href="help.html">Help</a>
+    </nav>
+    <main>
+      <section>
+        <h2>This week's forecast</h2>
+        <p>
+          College Park, Maryland. Dates use local time, and temperatures are in
+          Fahrenheit.
+        </p>
+        <button id="weatherButton" type="button" onclick="loadWeather()">
+          Refresh forecast
+        </button>
+        <p id="weatherStatus" role="status">Loading the forecast...</p>
+        <div class="table-area">
+          <table>
+            <caption>
+              Next seven days
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">High temperature</th>
+                <th scope="col">Rain or snow chance</th>
+              </tr>
+            </thead>
+            <tbody id="weatherRows"></tbody>
+          </table>
+        </div>
+        <p class="note">
+          The percentage is the highest precipitation chance for that day. It
+          includes rain and snow together.
+        </p>
+        <div class="chart-area" id="chartArea" hidden>
+          <canvas
+            id="weatherChart"
+            role="img"
+            aria-label="Daily high temperatures. The same values are listed in the forecast table."
+          ></canvas>
+        </div>
+        <p>Weather data: <a href="https://open-meteo.com/">Open-Meteo</a></p>
+      </section>
+      <section>
+        <h2>Save an outdoor plan</h2>
+        <p>Pick a date from the next seven days and enter an activity.</p>
+        <form id="planForm" onsubmit="savePlan(event)">
+          <label for="date">Date</label>
+          <input id="date" type="date" required />
+          <label for="activity">Activity</label>
+          <input
+            id="activity"
+            type="text"
+            maxlength="80"
+            placeholder="For example, play spikeball"
+            aria-describedby="planNote"
+            required
+          />
+          <p class="note" id="planNote">
+            Everyone can see saved plans. Please leave out personal information.
+          </p>
+          <button type="submit" id="saveButton">Save plan</button>
+        </form>
+        <p id="saveStatus" role="status"></p>
+      </section>
+      <section>
+        <h2>Shared plans</h2>
+        <p>
+          The list shows the 100 most recently saved plans, with the newest
+          entry first.
+        </p>
+        <button type="button" id="plansButton" onclick="loadPlans()">
+          Reload saved plans
+        </button>
+        <p id="plansStatus" role="status">Loading saved plans...</p>
+        <div class="table-area">
+          <table>
+            <caption>
+              Saved activities
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Activity</th>
+              </tr>
+            </thead>
+            <tbody id="planRows"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer><p>Ayush Kadigari | INST377</p></footer>
+  </body>
+</html>
