@@ -95,6 +95,7 @@ function checkWeather(daily) {
   return true;
 }
 
+// Get the forecast from Open-Meteo and send it back to the page.
 app.get("/weather", async (req, res) => {
   const url =
     "https://api.open-meteo.com/v1/forecast" +
@@ -117,6 +118,7 @@ app.get("/weather", async (req, res) => {
   }
 });
 
+// Read the saved plans from Supabase, starting with the newest ones.
 app.get("/plans", async (req, res) => {
   if (!supabase) {
     return res
@@ -145,6 +147,7 @@ app.get("/plans", async (req, res) => {
   }
 });
 
+// Check the form values before saving a new plan in Supabase.
 app.post("/plans", async (req, res) => {
   // Other websites should not be able to submit this page's form.
   const origin = req.get("origin");

@@ -35,6 +35,7 @@ function drawChart(daily) {
   for (let i = 0; i < daily.time.length; i++) {
     dates.push(showDate(daily.time[i]));
   }
+  // Remove the old chart before drawing the refreshed forecast.
   if (chart) chart.destroy();
   document.getElementById("chartArea").hidden = false;
   chart = new Chart(document.getElementById("weatherChart"), {
@@ -57,6 +58,7 @@ function drawChart(daily) {
   });
 }
 
+// Load the forecast and put each day in the table.
 async function loadWeather() {
   const status = document.getElementById("weatherStatus");
   const button = document.getElementById("weatherButton");
@@ -104,6 +106,7 @@ async function loadWeather() {
   }
 }
 
+// Get the saved activities so they still show after a page reload.
 async function loadPlans() {
   loadCount++;
   const loadNumber = loadCount;
@@ -142,6 +145,7 @@ async function loadPlans() {
   }
 }
 
+// Use SweetAlert2 for messages, or a regular alert if it did not load.
 function showMessage(title, message, type) {
   if (typeof Swal !== "undefined") {
     Swal.fire({
@@ -157,6 +161,7 @@ function showMessage(title, message, type) {
 
 // Read the form and send the date and activity to the server.
 async function savePlan(event) {
+  // Keep the form from refreshing the page when Save is clicked.
   event.preventDefault();
   const date = document.getElementById("date").value;
   const activity = document.getElementById("activity").value.trim();
@@ -173,6 +178,7 @@ async function savePlan(event) {
     const response = await fetch("/plans", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      // Turn the form values into JSON for the server.
       body: JSON.stringify({ date: date, activity: activity })
     });
     const data = await response.json();
@@ -196,6 +202,7 @@ async function savePlan(event) {
   }
 }
 
+// Fill the page when it first opens.
 setDates();
 loadWeather();
 loadPlans();
