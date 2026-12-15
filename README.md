@@ -23,7 +23,7 @@ The manual is also included below, as requested in the final deliverable instruc
 
 ## Project status
 
-Local development version. Supabase is connected, and saving an activity was verified in Chrome on December 11, 2026. The saved activity remained after a page reload and a server restart. Vercel deployment and a second desktop browser check are still pending. A live URL has not been assigned yet.
+The source is available in the public GitHub repository. Saving an activity was verified locally on December 11, 2026, including a page reload and server restart. On December 14, Supabase reported an Unhealthy status and database requests failed. That needs to recover before another live save check. Vercel deployment and a second desktop browser check are still pending. A live URL has not been assigned yet.
 
 ---
 
